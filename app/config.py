@@ -278,8 +278,15 @@ class Settings(BaseSettings):
     GRACE_ACCESS_DURATION_HOURS: int = 72
     GRACE_ACCESS_EXPIRED_SQUAD_UUID: str = ''
     GRACE_ACCESS_LIMITED_SQUAD_UUID: str = ''
+
     # Внешний сквад для grace-доступа: пусто = сброс в None, 'keep' = сохранять текущий, либо UUID аварийного внешнего сквада
     GRACE_ACCESS_EXTERNAL_SQUAD_UUID: str = ''
+
+    # UUID whitelist (премиум) squad — используется для squads-детекта в webhook
+    # user.modified: когда traffic-limiter снимает whitelist, бот отличает это от
+    # настоящего безлимита и ставит флаг whitelist_blocked вместо обнуления лимита.
+    WHITELIST_SQUAD_UUID: str = ''
+
     GRACE_ACCESS_TRAFFIC_GB: int = 1
     # Обнулять счётчик трафика при выдаче grace, чтобы панель и клиент показывали
     # «0 из N ГБ», а не «64.76 из 65.76 GiB». Только истёкшие подписки с безлимитом:
