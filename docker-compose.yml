@@ -90,6 +90,7 @@ services:
       - '${WEB_API_PORT:-8080}:8080'
     networks:
       - bot_network
+      - remnawave-network
     healthcheck:
       test:
         [
@@ -105,9 +106,11 @@ volumes:
   postgres18_data:
     driver: local
   postgres_data:
-    driver: local
+    external: true
+    name: remnawave-bedolaga-telegram-bot_postgres_data
   redis_data:
-    driver: local
+    external: true
+    name: remnawave-bedolaga-telegram-bot_redis_data
 
 networks:
   bot_network:
@@ -118,3 +121,5 @@ networks:
           gateway: 172.29.0.1
     driver_opts:
       com.docker.network.driver.mtu: 1350
+  remnawave-network:
+    external: true
