@@ -55,7 +55,8 @@ async def update_autopay_template(
 ) -> AutopayTemplateResponse:
     del admin
     template = payload.template.strip()
-    if '{days}' not in template or '{amount}' not in template:
+    # Пустой шаблон = вернуться к стандартному переводу, валидация не нужна.
+    if template and ('{days}' not in template or '{amount}' not in template):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail='Template must contain at least {days} and {amount} placeholders',
