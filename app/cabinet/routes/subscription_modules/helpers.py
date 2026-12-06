@@ -124,6 +124,20 @@ def ensure_subscription_has_tariff(subscription: Any) -> None:
         )
 
 
+def tariff_min_price_kopeks(tariff: Any) -> int | None:
+    """Минимальная цена периода тарифа: «от X ₽» для витрины подписки.
+
+    Суточный тариф живёт одной ценой за день; у обычного берём самый
+    дешёвый период из ``period_prices``. None — поле просто не показывается.
+    """
+    if tariff is None:
+        return None
+    if getattr(tariff, 'is_daily', False):
+        return tariff.daily_price_kopeks or None
+    prices = [price for price in (tariff.period_prices or {}).values() if price]
+    return min(prices) if prices else None
+
+
 def _traffic_accounting_response_fields(subscription: Subscription, summary: dict[str, Any]) -> dict[str, Any]:
     """Project settled quota into public fields without leaking panel ceilings."""
     fields = {
@@ -165,6 +179,7 @@ def _subscription_to_response(
     traffic_purchases: list[dict[str, Any]] | None = None,
     user: User | None = None,
     traffic_accounting: dict[str, Any] | None = None,
+    tariff_min_price_kopeks_value: int | None = None,
 ) -> SubscriptionResponse:
     """Convert Subscription model to response."""
     now = datetime.now(UTC)
@@ -288,6 +303,7 @@ def _subscription_to_response(
         next_daily_charge_at=next_daily_charge_at,
         tariff_id=tariff_id,
         tariff_name=tariff_name,
+        tariff_min_price_kopeks=tariff_min_price_kopeks_value,
         traffic_reset_mode=traffic_reset_mode,
         requires_tariff_selection=requires_tariff_selection,
     )

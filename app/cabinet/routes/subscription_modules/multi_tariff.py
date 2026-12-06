@@ -34,6 +34,8 @@ class SubscriptionListItem(TrafficAccountingData):
     status: str
     tariff_id: int | None = None
     tariff_name: str | None = None
+    # «От X ₽» для карточки подписки: минимальная цена периода тарифа.
+    tariff_min_price_kopeks: int | None = None
     traffic_limit_gb: int = 0
     traffic_used_gb: float = 0.0
     device_limit: int = 1
@@ -56,6 +58,8 @@ class SubscriptionsListResponse(BaseModel):
 
 
 def _subscription_to_list_item(sub) -> SubscriptionListItem:
+    from .helpers import tariff_min_price_kopeks as _tariff_min_price
+
     tariff_name = None
     if sub.tariff:
         tariff_name = sub.tariff.name
@@ -65,6 +69,7 @@ def _subscription_to_list_item(sub) -> SubscriptionListItem:
         status=sub.actual_status,
         tariff_id=sub.tariff_id,
         tariff_name=tariff_name,
+        tariff_min_price_kopeks=_tariff_min_price(getattr(sub, 'tariff', None)),
         traffic_limit_gb=sub.traffic_limit_gb or 0,
         traffic_used_gb=sub.traffic_used_gb or 0.0,
         device_limit=sub.device_limit or 1,

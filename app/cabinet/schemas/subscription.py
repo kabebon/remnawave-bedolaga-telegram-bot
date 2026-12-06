@@ -72,6 +72,8 @@ class SubscriptionData(TrafficAccountingData):
     next_daily_charge_at: datetime | None = None  # When next daily charge will happen
     tariff_id: int | None = None
     tariff_name: str | None = None
+    # «От X ₽» для карточки подписки: минимальная цена периода тарифа.
+    tariff_min_price_kopeks: int | None = None
     traffic_reset_mode: str | None = None
     # Старая подписка (платная, без тарифа при включённых тарифах): продления
     # и автоплатежа нет, единственный путь — выбрать тариф, он надевается на неё же.

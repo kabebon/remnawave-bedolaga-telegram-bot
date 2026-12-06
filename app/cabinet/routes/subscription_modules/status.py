@@ -115,8 +115,16 @@ async def get_subscription(
             }
         )
 
+    from .helpers import tariff_min_price_kopeks as _tariff_min_price
+
     subscription_data = _subscription_to_response(
-        subscription, servers, tariff_name, traffic_purchases_data, user=fresh_user, traffic_accounting=accounting
+        subscription,
+        servers,
+        tariff_name,
+        traffic_purchases_data,
+        user=fresh_user,
+        traffic_accounting=accounting,
+        tariff_min_price_kopeks_value=_tariff_min_price(getattr(subscription, 'tariff', None)),
     )
     return SubscriptionStatusResponse(has_subscription=True, subscription=subscription_data)
 

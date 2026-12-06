@@ -170,7 +170,61 @@ _CHANNEL_CHECK_BATCH_SIZE: int = 100
 logger = structlog.get_logger(__name__)
 
 
+# Ключ system_settings с админским переопределением текста уведомления об
+# автоплатеже (то же значение читает admin_autopay_notice.py из кабинета).
+AUTOPAY_TEMPLATE_KEY = 'autopay_success_template'
+
 LOGO_PATH = Path(settings.LOGO_FILE)
+
+
+def compose_autopay_success_text(
+    texts,
+    *,
+    days: int,
+    amount_kopeks: int,
+    balance_kopeks: int | None,
+    tariff_label: str = '',
+    template_override: str = '',
+    topup_url: str = '',
+) -> str:
+    """Текст уведомления об успешном автоплатеже.
+
+    По умолчанию — перевод из лока́лей плюс строка баланса и ссылка на
+    пополнение. Если админ задал шаблон в кабинете, он замещает сообщение
+    целиком: подставляются {days}, {amount}, {balance}, {tariff},
+    {topup_link} и {topup_url}. Битый шаблон (чужие плейсхолдеры и т.п.)
+    не должен оставлять продление без уведомления — падаем на перевод.
+    """
+    amount = settings.format_price(amount_kopeks)
+    balance = settings.format_price(balance_kopeks) if balance_kopeks is not None else '—'
+    link_text = ''
+    if topup_url:
+        link_text = texts.t('RECURRENT_TOPUP_LINK', '💳 <a href="{url}">Пополнить баланс</a>').format(
+            url=html.escape(topup_url, quote=True)
+        )
+    if template_override:
+        try:
+            return template_override.format(
+                days=days,
+                amount=amount,
+                balance=balance,
+                tariff=tariff_label,
+                topup_link=link_text,
+                topup_url=topup_url,
+            )
+        except (KeyError, IndexError, ValueError) as exc:
+            logger.warning('Шаблон уведомления автоплатежа не применился, используется перевод', error=str(exc))
+    message = texts.AUTOPAY_SUCCESS.format(days=days, amount=amount)
+    if tariff_label:
+        message += texts.t('MONITOR_TARIFF_LINE', '').format(tariff_label=tariff_label)
+    if balance_kopeks is not None:
+        message += texts.t(
+            'MONITOR_AUTOPAY_BALANCE_LINE',
+            '\n💰 Текущий баланс: {balance}',
+        ).format(balance=balance)
+    if link_text:
+        message += '\n' + link_text
+    return message
 
 
 async def _reload_subscription(db: AsyncSession, subscription_id: int) -> Subscription | None:
@@ -1878,7 +1932,7 @@ class MonitoringService:
                                 and NotificationSettingsService.are_notifications_globally_enabled()
                             ):
                                 await self._send_autopay_success_notification(
-                                    user, charge_amount, autopay_period, subscription=subscription
+                                    user, charge_amount, autopay_period, subscription=subscription, db=db
                                 )
                             elif not user.telegram_id:
                                 # Email-only user - use notification delivery service
@@ -2460,7 +2514,13 @@ class MonitoringService:
             return False
 
     async def _send_autopay_success_notification(
-        self, user: User, amount: int, days: int, *, subscription: Subscription | None = None
+        self,
+        user: User,
+        amount: int,
+        days: int,
+        *,
+        subscription: Subscription | None = None,
+        db: AsyncSession | None = None,
     ):
         try:
             texts = get_texts(user.language)
@@ -2472,20 +2532,26 @@ class MonitoringService:
                 and subscription.tariff
             ):
                 tariff_label = f' «{html.escape(subscription.tariff.name)}»'
-            message = texts.AUTOPAY_SUCCESS.format(days=days, amount=settings.format_price(amount))
-            if tariff_label:
-                message += texts.t('MONITOR_TARIFF_LINE', '').format(tariff_label=tariff_label)
-            # Баланс уже после списания: вызывающий код делает db.refresh(user)
-            # перед отправкой уведомления.
-            balance_kopeks = getattr(user, 'balance_kopeks', None)
-            if balance_kopeks is not None:
-                message += texts.t(
-                    'MONITOR_AUTOPAY_BALANCE_LINE',
-                    '\n💰 Текущий баланс: {balance}',
-                ).format(balance=settings.format_price(balance_kopeks))
-            from app.services.recurrent_payment_service import _build_extend_keyboard, _topup_link_line
+            from app.services.recurrent_payment_service import _build_extend_keyboard
+            from app.utils.miniapp_buttons import build_cabinet_url
 
-            message += _topup_link_line(texts)
+            template_override = ''
+            if db is not None:
+                try:
+                    from app.database.crud.system_setting import get_setting_value
+
+                    template_override = (await get_setting_value(db, AUTOPAY_TEMPLATE_KEY) or '').strip()
+                except Exception as exc:
+                    logger.warning('Не удалось прочитать шаблон уведомления автоплатежа', error=str(exc))
+            message = compose_autopay_success_text(
+                texts,
+                days=days,
+                amount_kopeks=amount,
+                balance_kopeks=getattr(user, 'balance_kopeks', None),
+                tariff_label=tariff_label,
+                template_override=template_override,
+                topup_url=build_cabinet_url('/balance/top-up') or '',
+            )
             keyboard = _build_extend_keyboard(texts, subscription.id if subscription else None)
             await self._send_message_with_logo(
                 chat_id=user.telegram_id,
