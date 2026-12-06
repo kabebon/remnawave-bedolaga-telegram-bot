@@ -6610,6 +6610,7 @@
   "MONITOR_SUBSCRIPTION_EXPIRED": "\n⛔ <b>اشتراک{tariff_label} منقضی شد</b>\n\nاشتراک شما منقضی شده است. برای بازیابی دسترسی، آن را تمدید کنید.\n\n🔧 دسترسی به سرورها تا زمان تمدید مسدود است.\n",
   "MONITOR_TRIAL_ENDING": "\n🎁 <b>اشتراک آزمایشی{tariff_label} به‌زودی پایان می‌یابد!</b>\n\nاشتراک آزمایشی شما حداکثر تا {hours} ساعت دیگر منقضی می‌شود.\n\n💎 <b>می‌خواهید استفاده از VPN را ادامه دهید؟</b>\nاشتراک پولی تهیه کنید!\n\n⚡️ پیش از پایان دوره آزمایشی اقدام کنید!\n",
   "MONITOR_TARIFF_LINE": "\n📦 طرح:{tariff_label}",
+  "MONITOR_AUTOPAY_BALANCE_LINE": "💰 موجودی فعلی: {balance}",
   "MONITOR_AUTOPAY_CHARGE_REASON": "برداشت مبلغ انجام نشد",
   "ADMIN_NOTIFY_000": "{v0} دقیقه",
   "ADMIN_NOTIFY_004": "مدیر",

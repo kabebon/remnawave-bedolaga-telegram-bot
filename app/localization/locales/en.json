@@ -6610,6 +6610,7 @@
   "MONITOR_SUBSCRIPTION_EXPIRED": "\n⛔ <b>Subscription{tariff_label} expired</b>\n\nYour subscription has expired. Renew it to restore access.\n\n🔧 Server access is blocked until you renew.\n",
   "MONITOR_TRIAL_ENDING": "\n🎁 <b>Trial subscription{tariff_label} ends soon!</b>\n\nYour trial subscription expires within {hours} h.\n\n💎 <b>Want to keep using VPN?</b>\nSwitch to a paid subscription!\n\n⚡️ Subscribe before your trial ends!\n",
   "MONITOR_TARIFF_LINE": "\n📦 Tariff:{tariff_label}",
+  "MONITOR_AUTOPAY_BALANCE_LINE": "💰 Current balance: {balance}",
   "MONITOR_AUTOPAY_CHARGE_REASON": "Failed to charge funds",
   "ADMIN_NOTIFY_000": "{v0} min",
   "ADMIN_NOTIFY_004": "Administrator",

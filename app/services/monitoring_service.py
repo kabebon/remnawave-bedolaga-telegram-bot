@@ -2475,9 +2475,22 @@ class MonitoringService:
             message = texts.AUTOPAY_SUCCESS.format(days=days, amount=settings.format_price(amount))
             if tariff_label:
                 message += texts.t('MONITOR_TARIFF_LINE', '').format(tariff_label=tariff_label)
+            # Баланс уже после списания: вызывающий код делает db.refresh(user)
+            # перед отправкой уведомления.
+            balance_kopeks = getattr(user, 'balance_kopeks', None)
+            if balance_kopeks is not None:
+                message += texts.t(
+                    'MONITOR_AUTOPAY_BALANCE_LINE',
+                    '\n💰 Текущий баланс: {balance}',
+                ).format(balance=settings.format_price(balance_kopeks))
+            from app.services.recurrent_payment_service import _build_extend_keyboard, _topup_link_line
+
+            message += _topup_link_line(texts)
+            keyboard = _build_extend_keyboard(texts, subscription.id if subscription else None)
             await self._send_message_with_logo(
                 chat_id=user.telegram_id,
                 text=message,
+                reply_markup=keyboard,
                 parse_mode='HTML',
             )
         except (TelegramForbiddenError, TelegramBadRequest) as exc:

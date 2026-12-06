@@ -6610,6 +6610,7 @@
   "MONITOR_SUBSCRIPTION_EXPIRED": "\n⛔ <b>Подписка{tariff_label} истекла</b>\n\nВаша подписка истекла. Для восстановления доступа продлите подписку.\n\n🔧 Доступ к серверам заблокирован до продления.\n",
   "MONITOR_TRIAL_ENDING": "\n🎁 <b>Тестовая подписка{tariff_label} скоро закончится!</b>\n\nДо окончания тестовой подписки осталось не более {hours} ч.\n\n💎 <b>Не хотите остаться без VPN?</b>\nПереходите на полную подписку!\n\n⚡️ Успейте оформить до окончания тестового периода!\n",
   "MONITOR_TARIFF_LINE": "\n📦 Тариф:{tariff_label}",
+  "MONITOR_AUTOPAY_BALANCE_LINE": "💰 Текущий баланс: {balance}",
   "MONITOR_AUTOPAY_CHARGE_REASON": "Ошибка списания средств",
   "ADMIN_NOTIFY_000": "{v0} мин",
   "ADMIN_NOTIFY_004": "Администратор",

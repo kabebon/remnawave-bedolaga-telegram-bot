@@ -6610,6 +6610,7 @@
   "MONITOR_SUBSCRIPTION_EXPIRED": "\n⛔ <b>订阅{tariff_label}已到期</b>\n\n您的订阅已到期。请续费以恢复访问。\n\n🔧 续费前无法访问服务器。\n",
   "MONITOR_TRIAL_ENDING": "\n🎁 <b>试用订阅{tariff_label}即将结束！</b>\n\n您的试用订阅将在 {hours} 小时内到期。\n\n💎 <b>想继续使用 VPN？</b>\n升级为付费订阅！\n\n⚡️ 请在试用期结束前购买！\n",
   "MONITOR_TARIFF_LINE": "\n📦 套餐：{tariff_label}",
+  "MONITOR_AUTOPAY_BALANCE_LINE": "💰 当前余额：{balance}",
   "MONITOR_AUTOPAY_CHARGE_REASON": "扣款失败",
   "ADMIN_NOTIFY_000": "{v0} 分钟",
   "ADMIN_NOTIFY_004": "管理员",

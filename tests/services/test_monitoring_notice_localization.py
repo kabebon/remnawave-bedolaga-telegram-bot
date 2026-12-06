@@ -13,7 +13,7 @@ async def test_monitoring_recipient_text_escapes_tariff_and_keeps_actions(monkey
     monkeypatch.setattr(type(monitoring_service.settings), 'is_multi_tariff_enabled', lambda self: True)
     service = monitoring_service.MonitoringService.__new__(monitoring_service.MonitoringService)
     service._send_message_with_logo = AsyncMock()
-    user = SimpleNamespace(id=1, telegram_id=123, language=language)
+    user = SimpleNamespace(id=1, telegram_id=123, language=language, balance_kopeks=100_000)
     subscription = SimpleNamespace(id=7, tariff=SimpleNamespace(name='Plan <test> & name'))
     if kind == 'expired':
         assert await service._send_subscription_expired_notification(user, subscription)
@@ -30,6 +30,16 @@ async def test_monitoring_recipient_text_escapes_tariff_and_keeps_actions(monkey
         assert 'Тариф:' not in sent['text']
         assert 'Ваша подписка' not in sent['text']
         assert 'Тестовая подписка' not in sent['text']
-    if kind in {'expired', 'trial', 'failed'}:
+    if kind == 'success':
+        # Баланс после списания виден в тексте на языке пользователя
+        balance_prefix = {
+            'ru': 'Текущий баланс:',
+            'en': 'Current balance:',
+            'ua': 'Поточний баланс:',
+            'zh': '当前余额：',
+            'fa': 'موجودی فعلی:',
+        }[language]
+        assert balance_prefix in sent['text']
+    if kind in {'expired', 'trial', 'failed', 'success'}:
         callbacks = [button.callback_data for row in sent['reply_markup'].inline_keyboard for button in row]
         assert 'balance_topup' in callbacks
