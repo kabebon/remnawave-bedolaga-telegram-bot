@@ -1,7 +1,5 @@
 FROM python:3.14-slim AS builder
 
-FROM python:3.14-slim AS builder
-
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     python3-dev \
@@ -26,7 +24,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM python:3.14-slim
 
-ARG VERSION="v5.0.0" # x-release-please-version
+ARG VERSION="v5.3.0" # x-release-please-version
 ARG BUILD_DATE
 ARG VCS_REF
 
@@ -74,6 +72,6 @@ LABEL org.opencontainers.image.title="Bedolaga RemnaWave Bot" \
       org.opencontainers.image.vendor="fr1ngg"
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')" || exit 1
+    CMD python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:' + os.environ.get('WEB_API_PORT', '8080') + '/health')" || exit 1
 
 CMD ["python", "main.py"]
