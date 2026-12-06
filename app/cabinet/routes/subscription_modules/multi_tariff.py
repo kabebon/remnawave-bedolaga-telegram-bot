@@ -21,7 +21,7 @@ from app.utils.legacy_subscription import is_legacy_subscription
 
 from ...dependencies import get_cabinet_db, get_current_cabinet_user
 from ...schemas.subscription import TrafficAccountingData
-from .helpers import _load_traffic_accounting_fields
+from .helpers import _load_traffic_accounting_fields, subscription_renewal_quote
 
 
 logger = structlog.get_logger(__name__)
@@ -36,6 +36,9 @@ class SubscriptionListItem(TrafficAccountingData):
     tariff_name: str | None = None
     # «От X ₽» для карточки подписки: минимальная цена периода тарифа.
     tariff_min_price_kopeks: int | None = None
+    # Стоимость следующего автопродления для этого пользователя.
+    renewal_price_kopeks: int | None = None
+    renewal_period_days: int | None = None
     traffic_limit_gb: int = 0
     traffic_used_gb: float = 0.0
     device_limit: int = 1
@@ -98,7 +101,12 @@ async def list_subscriptions(
             continue
         item = _subscription_to_list_item(sub)
         fields = await _load_traffic_accounting_fields(db, sub)
-        items.append(item.model_copy(update={k: v for k, v in fields.items() if k in type(item).model_fields}))
+        update = {k: v for k, v in fields.items() if k in type(item).model_fields}
+        quote = await subscription_renewal_quote(db, sub, user)
+        if quote:
+            update['renewal_price_kopeks'] = quote['kopeks']
+            update['renewal_period_days'] = quote['days']
+        items.append(item.model_copy(update=update))
     return SubscriptionsListResponse(
         subscriptions=items,
         multi_tariff_enabled=settings.is_multi_tariff_enabled(),
@@ -120,7 +128,12 @@ async def get_subscription_detail(
         )
     item = _subscription_to_list_item(subscription)
     fields = await _load_traffic_accounting_fields(db, subscription)
-    return item.model_copy(update={k: v for k, v in fields.items() if k in type(item).model_fields})
+    update = {k: v for k, v in fields.items() if k in type(item).model_fields}
+    quote = await subscription_renewal_quote(db, subscription, user)
+    if quote:
+        update['renewal_price_kopeks'] = quote['kopeks']
+        update['renewal_period_days'] = quote['days']
+    return item.model_copy(update=update)
 
 
 @router.delete('/{subscription_id}')

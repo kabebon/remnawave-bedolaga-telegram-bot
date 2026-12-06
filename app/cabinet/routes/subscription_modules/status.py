@@ -115,7 +115,7 @@ async def get_subscription(
             }
         )
 
-    from .helpers import tariff_min_price_kopeks as _tariff_min_price
+    from .helpers import subscription_renewal_quote, tariff_min_price_kopeks as _tariff_min_price
 
     subscription_data = _subscription_to_response(
         subscription,
@@ -126,6 +126,14 @@ async def get_subscription(
         traffic_accounting=accounting,
         tariff_min_price_kopeks_value=_tariff_min_price(getattr(subscription, 'tariff', None)),
     )
+    quote = await subscription_renewal_quote(db, subscription, fresh_user)
+    if quote:
+        subscription_data = subscription_data.model_copy(
+            update={
+                'renewal_price_kopeks': quote['kopeks'],
+                'renewal_period_days': quote['days'],
+            }
+        )
     return SubscriptionStatusResponse(has_subscription=True, subscription=subscription_data)
 
 

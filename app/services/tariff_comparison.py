@@ -213,6 +213,7 @@ def _auto_rows(tariffs: list[Any], texts: Texts) -> list[PublicRow]:
     device_cells: dict[str, ComparisonCell] = {}
     server_cells: dict[str, ComparisonCell] = {}
     price_cells: dict[str, ComparisonCell] = {}
+    device_price_cells: dict[str, ComparisonCell] = {}
     unlimited = texts.t('TARIFF_COMPARISON_UNLIMITED', '∞')
     for tariff in tariffs:
         key = str(tariff.id)
@@ -227,6 +228,8 @@ def _auto_rows(tariffs: list[Any], texts: Texts) -> list[PublicRow]:
         device_cells[key] = _text_cell(unlimited if devices <= 0 else str(devices))
         server_cells[key] = _text_cell(str(_squad_count(tariff)))
         price_cells[key] = _price_cell(tariff, texts)
+        device_price = int(getattr(tariff, 'device_price_kopeks', 0) or 0)
+        device_price_cells[key] = _text_cell(settings.format_price(device_price)) if device_price > 0 else _empty_cell()
 
     return [
         PublicRow(
@@ -240,6 +243,12 @@ def _auto_rows(tariffs: list[Any], texts: Texts) -> list[PublicRow]:
             label=texts.t('TARIFF_COMPARISON_ROW_DEVICES', 'Устройства'),
             custom=False,
             cells=device_cells,
+        ),
+        PublicRow(
+            id='device_price',
+            label=texts.t('TARIFF_COMPARISON_ROW_DEVICE_PRICE', 'Добавить устройство'),
+            custom=False,
+            cells=device_price_cells,
         ),
         PublicRow(
             id='servers',

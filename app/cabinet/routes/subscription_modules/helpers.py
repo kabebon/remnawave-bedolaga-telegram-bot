@@ -124,6 +124,35 @@ def ensure_subscription_has_tariff(subscription: Any) -> None:
         )
 
 
+async def subscription_renewal_quote(
+    db: AsyncSession, subscription: Subscription, user: User | None
+) -> dict[str, int] | None:
+    """Сколько пользователь реально заплатит за следующее автопродление.
+
+    Тот же расчёт, что и у автоплатежа: период autopay, цена периода,
+    докупленные устройства, скидка промогруппы и промо-оффер. Ошибка
+    расчёта — None: витрина тогда показывает базовое «от X ₽».
+    """
+    tariff = getattr(subscription, 'tariff', None)
+    try:
+        from app.services.autopay_period import resolve_autopay_period_candidate
+        from app.services.pricing_engine import pricing_engine
+
+        period = (
+            resolve_autopay_period_candidate(getattr(subscription, 'autopay_period_days', None), tariff)
+            or resolve_autopay_period_candidate(getattr(settings, 'DEFAULT_AUTOPAY_PERIOD_DAYS', 0), tariff)
+            or (tariff.get_shortest_period() if tariff else None)
+            or 30
+        )
+        pricing = await pricing_engine.calculate_renewal_price(db, subscription, period, user=user)
+        total = int(getattr(pricing, 'final_total', 0) or 0)
+        if total <= 0:
+            return None
+        return {'kopeks': total, 'days': int(period)}
+    except Exception:
+        return None
+
+
 def tariff_min_price_kopeks(tariff: Any) -> int | None:
     """Минимальная цена периода тарифа: «от X ₽» для витрины подписки.
 
