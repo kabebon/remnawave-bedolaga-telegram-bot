@@ -1,8 +1,15 @@
 FROM python:3.14-slim AS builder
 
+FROM python:3.14-slim AS builder
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
+    build-essential \
+    python3-dev \
+    libpq-dev \
+    zlib1g-dev \
+    libjpeg-dev \
     && rm -rf /var/lib/apt/lists/*
+
 
 COPY --from=ghcr.io/astral-sh/uv:0.10.8 /uv /uvx /bin/
 

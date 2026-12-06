@@ -87,7 +87,7 @@ services:
       # Логотип для сообщений
       - ./vpn_logo.png:/app/vpn_logo.png:ro
     ports:
-      - '${WEB_API_PORT:-8080}:8080'
+      - '127.0.0.1:${WEB_API_PORT:-8080}:8080'
     networks:
       - bot_network
       - remnawave-network
@@ -104,7 +104,8 @@ services:
 
 volumes:
   postgres18_data:
-    driver: local
+    external: true
+    name: remnawave-bedolaga-telegram-bot_postgres18_data
   postgres_data:
     external: true
     name: remnawave-bedolaga-telegram-bot_postgres_data
