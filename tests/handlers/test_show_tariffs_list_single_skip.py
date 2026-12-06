@@ -7,6 +7,16 @@ from unittest.mock import AsyncMock, MagicMock
 
 from app.config import Settings
 from app.handlers.subscription import tariff_purchase as m
+from app.services import tariff_comparison
+
+
+def _disable_comparison(monkeypatch) -> None:
+    """Список тарифов в этом тесте не про сравнение — выключаем его источник."""
+
+    async def _no_view(db, tariffs, texts):
+        return SimpleNamespace(enabled=False)
+
+    monkeypatch.setattr(tariff_comparison, 'load_public_view', _no_view)
 
 
 def _callback(data: str = 'menu_buy'):
@@ -84,6 +94,7 @@ async def test_show_tariffs_list_multiple_tariffs_shows_list(monkeypatch):
     monkeypatch.setattr(m, 'format_tariffs_list_text', MagicMock(return_value='LIST TEXT'))
     monkeypatch.setattr(m, 'get_tariffs_keyboard', MagicMock(return_value='LIST KB'))
     monkeypatch.setattr(Settings, 'is_multi_tariff_enabled', lambda self: False)
+    _disable_comparison(monkeypatch)
 
     callback = _callback()
     await m.show_tariffs_list.__wrapped__(callback, _user(), AsyncMock(), _state())
@@ -203,6 +214,7 @@ async def test_single_owned_tariff_shows_the_list_instead_of_a_dead_button(monke
     monkeypatch.setattr(m, 'format_tariffs_list_text', MagicMock(return_value='LIST TEXT'))
     monkeypatch.setattr(m, 'get_tariffs_keyboard', MagicMock(return_value='LIST KB'))
     monkeypatch.setattr(Settings, 'is_multi_tariff_enabled', lambda self: True)
+    _disable_comparison(monkeypatch)
 
     import app.database.crud.subscription as sub_crud
 
